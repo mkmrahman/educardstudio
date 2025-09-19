@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#7c5cff" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Noorverse Cards — Auto Card Generator</title>
+  <meta name="description" content="বাংলা, অংক, ইংরেজি, বিজ্ঞান, রসায়ন, পদার্থ, জীববিজ্ঞান, সমাজ, ইতিহাস, ভূগোল — বিষয়ভিত্তিক অটো কার্ড জেনারেটর" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root{
+      --bg:#0b1020; --panel:#121931; --ink:#ecf1ff; --muted:#9fb0d9;
+      --accent:#7c5cff; --accent2:#e94eff; --ok:#22c55e; --warn:#f59e0b; --error:#ef4444;
+      --card:#0e1530; --border:rgba(255,255,255,.08);
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:linear-gradient(180deg,#070c1a,#0b1020 35%,#0e1430);color:var(--ink);font-family:"Noto Sans Bengali", system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial;}
+    a{color:inherit}
+    .container{max-width:1100px;margin:0 auto;padding:16px}
+    header{position:sticky;top:0;background:rgba(9,12,25,.75);backdrop-filter: blur(8px);border-bottom:1px solid var(--border);z-index:10}
+    header .bar{display:flex;align-items:center;justify-content:space-between;padding:14px 16px}
+    .brand{font-weight:700;font-size:20px;letter-spacing:.3px}
+    .pill{padding:6px 10px;border:1px solid var(--border);border-radius:999px;color:var(--muted)}
+    .grid{display:grid;gap:16px}
+    .g-2{grid-template-columns:repeat(2,1fr)}
+    .g-3{grid-template-columns:repeat(3,1fr)}
+    .g-4{grid-template-columns:repeat(4,1fr)}
+    .panel{background:linear-gradient(180deg,#10183a,#0f1736);border:1px solid var(--border);border-radius:14px;padding:14px}
+    .section-title{font-weight:700;margin:0 0 10px 0;font-size:16px}
+    .subjects{display:grid;gap:8px;grid-template-columns:repeat(5,1fr)}
+    .subject{border:1px solid var(--border);background:#0f1532;border-radius:12px;padding:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--muted);transition:all .2s}
+    .subject.active{outline:2px solid var(--accent);color:#fff;background:linear-gradient(180deg,#171e4a,#11183c)}
+    .input{width:100%;min-height:140px;background:#0b122d;border:1px solid var(--border);border-radius:12px;color:#e8edff;padding:12px;resize:vertical}
+    .btn{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff;border:none;padding:10px 14px;border-radius:12px;cursor:pointer;font-weight:700;box-shadow:0 10px 24px rgba(124,92,255,.25);transition:transform .05s}
+    .btn:active{transform:translateY(1px)}
+    .btn.secondary{background:#0f1736;border:1px solid var(--border);box-shadow:none;color:#cfd8ff}
+    .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .cards{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+    .card{position:relative;border:1px solid var(--border);border-radius:18px;background:linear-gradient(180deg,#10183a,#0c1330);overflow:hidden}
+    .card-inner{padding:14px;display:flex;flex-direction:column;gap:8px}
+    .card-title{font-weight:700;font-size:16px}
+    .card-sub{color:var(--muted);font-size:14px}
+    .tag{font-size:12px;color:#cbd5ff;background:rgba(124,92,255,.14);border:1px solid rgba(124,92,255,.25);padding:2px 8px;border-radius:999px;margin-right:6px}
+    .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+    .mini{padding:6px 8px;border-radius:10px;border:1px solid var(--border);background:#0d1636;color:#cfe0ff;cursor:pointer}
+    .mini.ok{border-color:rgba(34,197,94,.35);background:rgba(34,197,94,.1);color:#aef0c8}
+    .mini.warn{border-color:rgba(245,158,11,.35);background:rgba(245,158,11,.1);color:#ffdca6}
+    .mini.share{border-color:rgba(124,92,255,.35);background:rgba(124,92,255,.1);color:#e0d4ff}
+    .photocard-hero{height:140px;border-radius:14px;background:linear-gradient(135deg, #6d28d9 0%, #db2777 100%);display:flex;align-items:end;padding:14px;color:#fff}
+    .infocard ul{margin:0 0 0 18px;padding:0}
+    .infocard li{margin:6px 0}
+    .flash{perspective:1000px}
+    .flip{position:relative;height:170px;transform-style:preserve-3d;transition:transform .6s}
+    .flip.flipped{transform:rotateY(180deg)}
+    .face{position:absolute;inset:0;border-radius:14px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;padding:12px;backface-visibility:hidden}
+    .back{transform:rotateY(180deg);background:#0f183e}
+    .quiz .opt{border:1px solid var(--border);padding:8px;border-radius:10px;cursor:pointer}
+    .quiz .opt.correct{border-color:rgba(34,197,94,.6);background:rgba(34,197,94,.12)}
+    .quiz .opt.wrong{border-color:rgba(239,68,68,.6);background:rgba(239,68,68,.12)}
+    .animated-stage{height:170px;border:1px solid var(--border);border-radius:14px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#0e1638;position:relative}
+    .fadein{animation:fade .8s ease}
+    @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+    .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .footer{color:var(--muted);text-align:center;padding:18px}
+    .help{color:var(--muted);font-size:13px}
+    .qr-modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:50}
+    .qr-body{background:#0f1736;border:1px solid var(--border);border-radius:16px;padding:18px;min-width:280px}
+    .close{float:right;cursor:pointer;color:#cfd8ff}
+    @media (max-width:720px){ .subjects{grid-template-columns:repeat(3,1fr)} }
+  </style>
+  <!-- libs -->
+  <script src="https://unpkg.com/html-to-image@1.11.11/dist/html-to-image.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gifshot@0.3.2/build/gifshot.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+  <header>
+    <div class="bar container">
+      <div class="brand">Noorverse Cards</div>
+      <div class="pill">Auto Photocard • Infocard • Flashcard • Animated • Quiz</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="grid g-2">
+      <section class="panel">
+        <h2 class="section-title">বিষয় নির্বাচন</h2>
+        <div id="subjects" class="subjects"></div>
+        <div class="row" style="margin-top:10px">
+          <div class="help">একটি বিষয় সিলেক্ট করে আপনার টপিক/পাঠ্যের সারাংশ লিখুন।</div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2 class="section-title">টপিক/কনটেন্ট ইনপুট</h2>
+        <input id="topic" placeholder="টপিক/শিরোনাম (ঐচ্ছিক)" class="input" style="min-height:auto;height:44px" />
+        <textarea id="content" class="input" placeholder="এখানে আপনার পাঠ্য/নোট/বর্ণনা পেস্ট করুন..."></textarea>
+        <div class="toolbar">
+          <button id="gen" class="btn">Generate Cards</button>
+          <button id="reset" class="btn secondary">Clear</button>
+          <button id="saveLink" class="btn secondary">Create Share Link</button>
+          <button id="openLink" class="btn secondary">Open from URL</button>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel" style="margin-top:16px">
+      <h2 class="section-title">কার্ড প্রিভিউ</h2>
+      <div id="cards" class="cards"></div>
+    </section>
+
+    <div class="footer">Built for learning with care — Bengali-first. Works offline. Share uses URL encoding.</div>
+  </main>
+
+  <!-- QR Modal -->
+  <div id="qrModal" class="qr-modal">
+    <div class="qr-body">
+      <span id="qrClose" class="close">✕</span>
+      <h3 style="margin:0 0 10px 0">শেয়ার লিঙ্ক (QR)</h3>
+      <div id="qr"></div>
+      <div class="help" style="margin-top:8px">লিঙ্ক ক্লিপবোর্ডে কপি হয়েছে। QR স্ক্যান করেও ওপেন করা যাবে।</div>
+    </div>
+  </div>
+
+  <script>
+    // ---------- Subjects ----------
+    const SUBJECTS = [
+      "বাংলা","অংক","ইংরেজি","বিজ্ঞান","রসায়ন","পদার্থ","জীববিজ্ঞান","সমাজ","ইতিহাস","ভূগোল"
+    ];
+    let state = {
+      subject: SUBJECTS[0],
+      topic: "",
+      content: "",
+      cards: []
+    };
+
+    const $ = sel => document.querySelector(sel);
+    const $$ = sel => Array.from(document.querySelectorAll(sel));
+
+    // ---------- UI Init ----------
+    const subjectsEl = $("#subjects");
+    SUBJECTS.forEach(s=>{
+      const b = document.createElement("button");
+      b.className="subject";
+      b.textContent=s;
+      b.onclick=()=>{ state.subject=s; syncSubjects(); };
+      subjectsEl.appendChild(b);
+    });
+    function syncSubjects(){
+      $$("#subjects .subject").forEach(btn=>{
+        btn.classList.toggle("active", btn.textContent===state.subject);
+      });
+    }
+    syncSubjects();
+
+    $("#reset").onclick=()=>{
+      $("#topic").value="";
+      $("#content").value="";
+      state.topic=""; state.content="";
+      $("#cards").innerHTML="";
+      history.replaceState({}, "", location.pathname);
+    };
+
+    $("#gen").onclick=()=>{
+      state.topic = $("#topic").value.trim();
+      state.content = $("#content").value.trim();
+      if(!state.content){ alert("কনটেন্ট লিখুন/পেস্ট করুন।"); return; }
+      state.cards = buildCardSet(state.subject, state.topic || state.subject, state.content).cards;
+      renderCards();
+    };
+
+    $("#saveLink").onclick=()=>{
+      const payload = {
+        subject: state.subject, topic: $("#topic").value.trim(),
+        content: $("#content").value.trim()
+      };
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      const url = location.origin + location.pathname + "#d=" + encoded;
+      navigator.clipboard.writeText(url).catch(()=>{});
+      openQR(url);
+    };
+
+    $("#openLink").onclick=()=>{
+      const hash = new URL(location.href).hash;
+      const data = new URLSearchParams(hash.replace(/^#/, "")).get("d");
+      if(!data){ alert("URL-এ কোন ডাটা নেই।"); return; }
+      try{
+        const {subject, topic, content} = JSON.parse(decodeURIComponent(escape(atob(data))));
+        state.subject = SUBJECTS.includes(subject)?subject:SUBJECTS[0];
+        $("#topic").value = topic||"";
+        $("#content").value = content||"";
+        syncSubjects();
+        alert("ডাটা লোড হয়েছে। এখন Generate Cards চাপুন।");
+      }catch(e){ alert("ডাটা পড়া যায়নি।"); }
+    };
+
+    // ---------- QR ----------
+    function openQR(url){
+      $("#qrModal").style.display="flex";
+      $("#qr").innerHTML="";
+      new QRCode(document.getElementById("qr"), {
+        text: url, width: 220, height: 220, colorDark:"#ffffff", colorLight:"#0f1736", correctLevel: QRCode.CorrectLevel.M
+      });
+    }
+    $("#qrClose").onclick=()=>$("#qrModal").style.display="none";
+    window.addEventListener("keydown", e=>{ if(e.key==="Escape") $("#qrModal").style.display="none"; });
+
+    // ---------- NLP utils (BN/EN heuristic) ----------
+    const STOP_BN = new Set(["এবং","কিন্তু","অথবা","যে","এই","সে","তা","যদি","তবে","তাই","হয়","থাকে","একটি","কিছু","কেন","কিভাবে","কবে","কে","কি","কোথায়","কেনো","তোমার","আমাদের","তাদের","থেকে","হলো","হবে","করতে","করা","করার"]);
+    const STOP_EN = new Set(["the","a","an","and","or","but","of","to","in","on","for","with","is","are","was","were","be","been","by","as","from","that","this","these","those"]);
+
+    function splitSentencesBN(text){
+      return text.replace(/\s+/g," ").split(/(?<=[।!?]|\. )/g).map(s=>s.trim()).filter(Boolean);
+    }
+    function extractKeywords(text, max=10){
+      const norm = text.toLowerCase().replace(/[^ঀ-৿a-z0-9\s]/g," ");
+      const toks = norm.split(/\s+/).filter(Boolean).filter(w=>!STOP_BN.has(w)&&!STOP_EN.has(w));
+      const freq = new Map();
+      toks.forEach(t=>freq.set(t, (freq.get(t)||0)+1));
+      return [...freq.entries()].sort((a,b)=>b[1]-a[1]).slice(0,max).map(([w])=>w);
+    }
+    function summarize(text, max=3){
+      const sents = splitSentencesBN(text);
+      const keys = new Set(extractKeywords(text, 15));
+      const scored = sents.map(s=>({ s, score: s.split(/\s+/).reduce((acc,w)=>acc+(keys.has(w.toLowerCase())?1:0),0) }));
+      return scored.sort((a,b)=>b.score-a.score).slice(0, max).map(x=>x.s);
+    }
+    function genQuiz(text, count=5){
+      const keys = extractKeywords(text, Math.max(6,count+2));
+      const sents = splitSentencesBN(text);
+      const out=[];
+      for(let i=0;i<Math.min(count,keys.length);i++){
+        const k = keys[i];
+        const sent = sents.find(s=>s.includes(k)) || sents[i % sents.length] || "";
+        const q = `${k} কী?`;
+        const answer = sent ? sent : `${k} সম্পর্কিত সঠিক বিবৃতি।`;
+        const distractors = keys.filter(x=>x!==k).slice(0,3);
+        const options = shuffle([answer, ...distractors.map(d=>`${d} সম্পর্কে অন্য বিবৃতি`) ]).slice(0,4);
+        out.push({ q, options, answer });
+      }
+      return out;
+    }
+    function shuffle(a){ return a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]); }
+
+    // ---------- Card Factory ----------
+    function buildCardSet(subject, topic, sourceText){
+      const now = Date.now();
+      const keywords = extractKeywords(sourceText, 8);
+      const summary = summarize(sourceText, 3);
+      const qas = genQuiz(sourceText, 5);
+
+      const photocard = {
+        id: cid(), type:"photocard", title: topic || subject,
+        subtitle: summary[0] || `${subject} — কী নিয়ে আলোচনা`, caption: keywords.slice(0,4).join(" • "),
+        tags: keywords, createdAt: now, updatedAt: now
+      };
+      const infocard = {
+        id: cid(), type:"infocard", title: `${topic||subject}: মূল পয়েন্ট`,
+        bullets: summary.length?summary:["১) সংক্ষিপ্ত পয়েন্ট লিখুন","২) কনসেপ্ট হাইলাইট করুন","৩) উদাহরণ যোগ করুন"],
+        tags: keywords, createdAt: now, updatedAt: now
+      };
+      const flash = {
+        id: cid(), type:"flashcard", title: `${subject} — ফ্ল্যাশ`,
+        front: keywords[0] || (topic||subject), back: summary.join(" "),
+        tags: keywords, createdAt: now, updatedAt: now
+      };
+      const animated = {
+        id: cid(), type:"animated", title: `${topic||subject} — অ্যানিমেটেড`,
+        scenes: (summary.length?summary:[topic||subject]).map(s=>({ text:s })), durationMs: 5000,
+        tags: keywords, createdAt: now, updatedAt: now
+      };
+      const quiz = qas.map(q=>({
+        id: cid(), type:"quiz", title:`${subject} — কুইজ`,
+        question: q.q, options: q.options.map(o=>({text:o, correct:o===q.answer})),
+        explanation: `সঠিক: ${q.answer}`, difficulty:"easy", tags: keywords,
+        createdAt: now, updatedAt: now
+      }));
+
+      return { topic, sourceText, cards:[photocard, infocard, flash, animated, ...quiz] };
+    }
+    function cid(){ return "c_"+Math.random().toString(36).slice(2,9); }
+
+    // ---------- Render ----------
+    function renderCards(){
+      const wrap = $("#cards");
+      wrap.innerHTML="";
+      state.cards.forEach(card=>{
+        const el = document.createElement("div");
+        el.className="card";
+        el.dataset.cardId = card.id;
+
+        if(card.type==="photocard"){
+          el.innerHTML = `
+            <div class="card-inner" id="${card.id}">
+              <div class="photocard-hero">
+                <div>
+                  <div style="font-weight:700;font-size:18px">${escapeHtml(card.title)}</div>
+                  <div style="opacity:.95">${escapeHtml(card.subtitle||"")}</div>
+                </div>
+              </div>
+              <div class="card-sub">${(card.caption||"").split("•").map(t=>`<span class="tag">${escapeHtml(t.trim())}</span>`).join(" ")}</div>
+              <div class="actions">
+                <button class="mini ok" data-dl="png">Download PNG</button>
+                <button class="mini share" data-share="1">Share</button>
+              </div>
+            </div>
+          `;
+        }
+        else if(card.type==="infocard"){
+          el.innerHTML = `
+            <div class="card-inner infocard" id="${card.id}">
+              <div class="card-title">${escapeHtml(card.title)}</div>
+              <ul>${card.bullets.map(b=>`<li>${escapeHtml(b)}</li>`).join("")}</ul>
+              <div class="actions">
+                <button class="mini ok" data-dl="png">Download PNG</button>
+                <button class="mini share" data-share="1">Share</button>
+              </div>
+            </div>
+          `;
+        }
+        else if(card.type==="flashcard"){
+          el.innerHTML = `
+            <div class="card-inner flash" id="${card.id}">
+              <div class="card-title">${escapeHtml(card.title)}</div>
+              <div class="flip" data-flip="1">
+                <div class="face front" style="background:#0f173a">${escapeHtml(card.front)}</div>
+                <div class="face back">${escapeHtml(card.back)}</div>
+              </div>
+              <div class="actions">
+                <button class="mini" data-flipbtn="1">Flip</button>
+                <button class="mini ok" data-dl="png">Download PNG</button>
+                <button class="mini share" data-share="1">Share</button>
+              </div>
+            </div>
+          `;
+        }
+        else if(card.type==="animated"){
+          el.innerHTML = `
+            <div class="card-inner" id="${card.id}">
+              <div class="card-title">${escapeHtml(card.title)}</div>
+              <div class="animated-stage"><div class="scene fadein">${escapeHtml(card.scenes[0].text)}</div></div>
+              <div class="actions">
+                <button class="mini" data-play="1">Play</button>
+                <button class="mini warn" data-gif="1">Export GIF</button>
+                <button class="mini share" data-share="1">Share</button>
+              </div>
+            </div>
+          `;
+          cycleScenes(el.querySelector(".animated-stage"), card.scenes);
+        }
+        else if(card.type==="quiz"){
+          el.innerHTML = `
+            <div class="card-inner quiz" id="${card.id}">
+              <div class="card-title">${escapeHtml(card.title)}</div>
+              <div class="card-sub">${escapeHtml(card.question)}</div>
+              <div class="opts">${card.options.map((o,i)=>`
+                  <div class="opt" data-ix="${i}">${escapeHtml(o.text)}</div>
+              `).join("")}</div>
+              <div class="actions">
+                <button class="mini ok" data-dl="png">Download PNG</button>
+                <button class="mini share" data-share="1">Share</button>
+              </div>
+            </div>
+          `;
+        }
+
+        $("#cards").appendChild(el);
+
+        // Bind actions
+        el.querySelectorAll("[data-dl]").forEach(btn=>{
+          btn.addEventListener("click",()=>downloadPNG(el.querySelector(`#${card.id}`), `${card.type}-${card.id}.png`));
+        });
+        el.querySelectorAll("[data-share]").forEach(btn=>{
+          btn.addEventListener("click",()=>shareCard(card));
+        });
+        const flip = el.querySelector("[data-flip]");
+        const flipBtn = el.querySelector("[data-flipbtn]");
+        if(flip && flipBtn){
+          flipBtn.addEventListener("click",()=> flip.classList.toggle("flipped"));
+        }
+        if(card.type==="quiz"){
+          el.querySelectorAll(".opt").forEach((optEl, idx)=>{
+            optEl.addEventListener("click", ()=>{
+              const correctIdx = card.options.findIndex(o=>o.correct);
+              el.querySelectorAll(".opt").forEach(o=>o.classList.remove("correct","wrong"));
+              if(idx===correctIdx){ optEl.classList.add("correct"); }
+              else { optEl.classList.add("wrong"); el.querySelectorAll(".opt")[correctIdx].classList.add("correct"); }
+            });
+          });
+        }
+        const playBtn = el.querySelector("[data-play]");
+        if(playBtn){
+          playBtn.addEventListener("click", ()=>{
+            const stage = el.querySelector(".animated-stage");
+            cycleScenes(stage, state.cards.find(c=>c.id===card.id).scenes, true);
+          });
+        }
+        const gifBtn = el.querySelector("[data-gif]");
+        if(gifBtn){
+          gifBtn.addEventListener("click", ()=> exportAnimatedGif(el.querySelector(`#${card.id}`), state.cards.find(c=>c.id===card.id)));
+        }
+      });
+    }
+
+    function cycleScenes(stage, scenes, autoplay=false){
+      if(!stage) return;
+      let idx=0; let timer=null;
+      const render=()=>{
+        stage.innerHTML = `<div class="scene fadein" style="padding:14px;text-align:center">${escapeHtml(scenes[idx].text)}</div>`;
+      };
+      render();
+      if(autoplay){
+        clearInterval(stage._timer);
+        stage._timer = setInterval(()=>{
+          idx = (idx+1)%scenes.length;
+          render();
+        }, 1500);
+        setTimeout(()=>{ clearInterval(stage._timer); }, scenes.length*1600+400);
+      }
+    }
+
+    // ---------- Download / Share ----------
+    async function downloadPNG(node, fileName){
+      if(!node){ alert("কার্ড খুঁজে পাওয়া যায়নি"); return; }
+      try{
+        const dataUrl = await htmlToImage.toPng(node, { pixelRatio: 2, cacheBust:true });
+        const a = document.createElement("a");
+        a.href = dataUrl; a.download = fileName; a.click();
+      }catch(e){ alert("ডাউনলোড সম্ভব হয়নি (PNG)।"); }
+    }
+
+    async function exportAnimatedGif(cardRoot, card){
+      // capture frames for each scene
+      const stage = cardRoot.querySelector(".animated-stage");
+      const temp = document.createElement("div");
+      temp.style.position="absolute"; temp.style.left="-99999px"; temp.style.top="0";
+      document.body.appendChild(temp);
+
+      const frames=[];
+      for(const s of card.scenes){
+        stage.innerHTML = `<div class="scene" style="padding:14px;text-align:center">${escapeHtml(s.text)}</div>`;
+        // clone container for consistent capture
+        const clone = cardRoot.cloneNode(true);
+        clone.style.width = getComputedStyle(cardRoot).width;
+        clone.style.height = getComputedStyle(cardRoot).height;
+        temp.innerHTML=""; temp.appendChild(clone);
+        const png = await htmlToImage.toPng(clone, { pixelRatio: 2, cacheBust:true });
+        frames.push(png);
+      }
+      document.body.removeChild(temp);
+
+      gifshot.createGIF({
+        images: frames, gifWidth: 512, gifHeight: 288, interval: 0.9, numFrames: frames.length
+      }, function(obj){
+        if(!obj.error){
+          const a=document.createElement("a"); a.href=obj.image; a.download=`animated-${card.id}.gif`; a.click();
+        } else {
+          alert("GIF তৈরি করা গেল না।");
+        }
+      });
+    }
+
+    async function shareCard(card){
+      const payload = {
+        subject: state.subject,
+        topic: state.topic,
+        content: state.content
+      };
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      const url = location.origin + location.pathname + "#d=" + encoded;
+
+      if(navigator.share){
+        try{
+          await navigator.share({ title: "Noorverse Cards", text: card.title || "Card", url });
+          return;
+        }catch(e){}
+      }
+      try{ await navigator.clipboard.writeText(url); }catch(e){}
+      openQR(url);
+    }
+
+    function escapeHtml(s=""){ return s.replace(/[&<>"']/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[m])); }
+
+    // ---------- Deep-link autoload ----------
+    (function checkHash(){
+      const hash = new URL(location.href).hash;
+      const data = new URLSearchParams(hash.replace(/^#/, "")).get("d");
+      if(!data) return;
+      try{
+        const {subject, topic, content} = JSON.parse(decodeURIComponent(escape(atob(data))));
+        state.subject = SUBJECTS.includes(subject)?subject:SUBJECTS[0];
+        $("#topic").value = topic||"";
+        $("#content").value = content||"";
+        syncSubjects();
+      }catch(e){}
+    })();
+  </script>
+<script>
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("service-worker.js").then(() => {
+      console.log("✅ Service Worker registered");
+    });
+  }
+</script>
+</body>
+</html>
